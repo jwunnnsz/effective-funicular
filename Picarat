@@ -1,0 +1,67 @@
+<?php
+$annualRate = 0.12;
+
+if (isset($_POST['calculate'])) {
+
+    $loanAmount = $_POST['loan_amount'];
+    $months = $_POST['months'];
+
+    // Validation
+    if ($loanAmount < 500 || $loanAmount > 50000) {
+        $error = "Loan amount must be between ₱500 and ₱50,000.";
+    } elseif (!in_array($months, [1, 3, 6, 12, 24])) {
+        $error = "Invalid loan term selected.";
+    } else {
+
+        
+        $monthlyRate = $annualRate / 12;
+
+        
+        $monthlyPayment = ($loanAmount * $monthlyRate) / (1 - pow(1 + $monthlyRate, -$months));
+
+        $totalPayment = $monthlyPayment * $months;
+        $totalInterest = $totalPayment - $loanAmount;
+        $monthlyInterest = $totalInterest / $months;
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Lending System</title>
+</head>
+<body>
+
+<h2>Simple Lending System</h2>
+
+<form method="post">
+    <label>Loan Amount (₱500 - ₱50,000):</label><br>
+    <input type="number" name="loan_amount" required><br><br>
+
+    <label>Loan Term:</label><br>
+    <select name="months" required>
+        <option value="1">1 Month</option>
+        <option value="3">3 Months</option>
+        <option value="6">6 Months</option>
+        <option value="12">12 Months</option>
+        <option value="24">24 Months</option>
+    </select><br><br>
+
+    <button type="submit" name="calculate">Calculate</button>
+</form>
+
+<?php if (isset($error)) { ?>
+    <p style="color:red;"><?php echo $error; ?></p>
+<?php } ?>
+
+<?php if (isset($monthlyPayment)) { ?>
+    <h3>Loan Details</h3>
+    <p>Monthly Interest: ₱<?php echo number_format($monthlyInterest, 2); ?></p>
+    <p>Total Interest: ₱<?php echo number_format($totalInterest, 2); ?></p>
+    <p>Total Amount to Pay: ₱<?php echo number_format($totalPayment, 2); ?></p>
+    <p>Payment per Month: ₱<?php echo number_format($monthlyPayment, 2); ?></p>
+<?php } ?>
+
+</body>
+</html>
